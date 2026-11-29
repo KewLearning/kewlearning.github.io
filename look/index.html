@@ -19,14 +19,12 @@
     /* ---- typography: two scripts, two faces ----
        Calibri carries the English, UD Digi Kyokasho N-R carries the Japanese.
        UD Digi Kyokasho is the UD textbook face: correct stroke shapes for
-       handwriting models, which is why it is the classroom default rather
-       than a gothic. Both are already on the school machines, so nothing is
-       downloaded and nothing breaks offline.
+       handwriting models, which is why it is the classroom default. Both
+       fonts are already installed on the school machines (Windows/Office),
+       so nothing is downloaded and nothing breaks offline.
        One stack does both jobs because the browser falls back per character:
        Latin resolves inside --font-en, kana and kanji fall straight through
-       to --font-jp. The Japanese list puts every textbook face it can ahead
-       of any gothic, so a machine without the UD family still gets kyokasho
-       stroke shapes. Never write a font name outside this block. */
+       to --font-jp. Never write a font name outside this block. */
     --font-en:Calibri,Carlito,'Segoe UI',Tahoma,Geneva,Verdana;
     --font-jp:'UD Digi Kyokasho N-R','UD Digi Kyokasho NP-R','UD Digi Kyokasho NK-R','UD デジタル教科書体 N-R','UDデジタル教科書体N-R','HGP教科書体','HG教科書体','YuKyokasho Yoko',YuKyokasho,'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic',YuGothic,Meiryo;
     --font:var(--font-en),var(--font-jp),sans-serif;
@@ -79,7 +77,7 @@
 <div class="wrap">
   <div class="container">
     <h1>見てみて</h1>
-    <p class="subtitle">Have a look — nine things, whenever, in any order</p>
+    <p class="subtitle">Have a look — seven things, whenever, in any order</p>
 
     <p class="intro">No need to work through these in a line, or all of them.
       Skim, click whatever looks interesting, skip the rest. A few of these
@@ -106,23 +104,22 @@
         app afterwards, each year level going as deep as it actually needs?
         Or does your room work completely differently?</p>
       <p>That call is genuinely yours. Talk it through with your Claude
-        however it comes out — even half-formed — and whatever it turns into
-        can go straight into the job queue for Liam's side to build.</p>
+        however it comes out, even half-formed. Whatever it turns into gets
+        built in that same sitting now: the hand-off to Liam's side went in
+        November, because the work has turned out to fit in your own
+        sessions.</p>
     </div>
 
-    <div class="buildtag">見てみて build 2026-09-16 · for Andrew, not for students</div>
+    <div class="buildtag">見てみて build 2026-11-29 · for Andrew, not for students</div>
   </div>
 </div>
 
 <script>
 "use strict";
 const ITEMS = [
-  { key:"read", name:"すらすら · Reading speed", hook:"Built this week, straight from what you said about students needing to read by themselves. Three short rounds against a clock: one character at a time, a real sign that flashes up and goes, and building a word from its sounds. It ends by telling you what you mixed up, not a score. Two minutes is enough to have a view, and there are four questions waiting on you about it.",
-    href:"../read/", step:"play one round of はやよみ, then read what it says you mixed up" },
-  { key:"mission", name:"ミッション：日本 · Mission: Japan", hook:"A spy text-adventure: get the ramen recipe out of Tokyo. Every conversation is a Japanese task, every character has their own life, and a Year 7 meets VCE grammar with a way through. Changed most since you last looked.",
-    href:"../mission/", step:"take the Tourist kit, clear immigration, find the pickles · try the reading control in the menu" },
-  { key:"yomimono", name:"よみもの · Reading Room", hook:"Real stories from Aozora Bunko, chapter by chapter, with a notebook and tap-the-sentence-that-shows-it tasks. Old tales with a cultural note that says the strange value plainly.",
-    href:"../yomimono/", step:"open the Authentic shelf" },
+  { key:"shindan", name:"しんだん · Grammar self-check",
+    hook:"A student ticks the 65 Head Start patterns they can use, and gets a ranked page back: what to work on first, what their kanji result says, and every run dated beside the last one. Built from your own booklet, and it reads the kanji result out of もじ.",
+    href:"../shindan/", step:"tick a few in ぶんぽう, then open けっか" },
   { key:"fuse", name:"単元の道 · Unit Walk", hook:"Build a kanji by fusing it from its parts, right inside the word it belongs to — not shown separately, not a tile to copy.",
     href:"../walk/#unit:u92", step:"opens on たべることとけんこう · once there, pick 料理 to build" },
   { key:"vocab", name:"ことばのホーム · Vocab Hub", hook:"The same word showing up in two different years, with a door to each — 番組 lives in both Year 10 and VCE.",
@@ -131,7 +128,7 @@ const ITEMS = [
     href:"../levelup/", step:"then use the rung rail across the top" },
   { key:"kanji3", name:"三つの漢字の考え方 · Three takes on kanji", hook:"Kanji Factory sorts parts into meaning/sound bins; Word Lab groups by family. Two different bets on the same problem, both live (Q5 asks you to compare them).",
     href:"../kanji/", step:"then also open Word Lab" },
-  { key:"lever", name:"文法ハブ · Grammar Hub, and the lever", hook:"The scaffolding idea the whole site is built on: pull down for more support, let go and it eases back to Japanese. The front page now fits a laptop screen without scrolling, as you asked.",
+  { key:"lever", name:"文法ハブ · Grammar Hub, and the lever", hook:"The scaffolding idea the whole site is built on: pull down for more support, let go and it eases back to Japanese.",
     href:"../grammar/#te-form-b2-core", step:"try pulling the lever on the right" },
   { key:"oral", name:"話す練習 · Oral Practice", hook:"The 47 oral exam questions with audio, three tiers — a completely different mode from everything above: listening and speaking, not building.",
     href:"../oral/", step:"" },
