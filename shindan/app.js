@@ -278,7 +278,8 @@
       if (!runs || !runs.length) return null;
       var last = runs[runs.length - 1];
       if (!last || typeof last.n !== "number") return null;
-      return { at: last.at, n: last.n, runs: runs.length };
+      return { at: last.at, n: last.n, runs: runs.length,
+               band: typeof last.band === "string" ? last.band : "" };
     } catch (e){ return null; }
   }
   function kanjiCard(){
@@ -291,6 +292,10 @@
     return '<div class="hand"><b>Kanji</b>'
       + '<p>' + k.n + ' of ' + KANJI_TOTAL + ' VCE kanji ticked on '
       + esc(k.at) + '.' + (k.runs > 1 ? ' ' + k.runs + ' runs so far.' : '')
+      /* もじ works out where the ticks thin out and stores the year it
+         lands in. Reading the name costs nothing here and tells a student
+         which year to go back to, which a count on its own does not. */
+      + (k.band ? ' Your ticks thin out around ' + esc(k.band) + '.' : '')
       + '</p>'
       + '<a class="btn ghost" href="../vcekanji/">Open もじ</a></div>';
   }

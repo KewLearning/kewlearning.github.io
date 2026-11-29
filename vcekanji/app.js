@@ -60,6 +60,24 @@
   var K = window.KANJI_VCE;
   var EN = window.KANJI_WORDS_EN || {};
   var LV = (window.KANJI_LEVELS && window.KANJI_LEVELS.grade) || {};
+  /* ---- Andrew's own sequence ----
+     Q34, answered on 2026-11-27: the kanji he teaches in Years 7, 8 and 9.
+     It bands the app now, in place of the Japanese primary years, because
+     a Melbourne student knows which year they are in and does not know
+     which year a child in Japan meets 日. data/kew-years.js says what it
+     covers and why the rest read as Years 10 to 12.                     */
+  var KEW = (window.KANJI_KEW && window.KANJI_KEW.year) || {};
+  var KEWY = [7, 8, 9, 10];            /* 10 means Years 10 to 12 */
+  var KEW_EN = { 7:"Year 7", 8:"Year 8", 9:"Year 9", 10:"Years 10 to 12" };
+  var KEW_JA = { 7:"7ねんせい", 8:"8ねんせい", 9:"9ねんせい",
+                 10:"10〜12ねんせい" };
+  function kewOf(ch){ return KEW[ch] || 10; }
+  function kewBandId(y){ return "y" + y; }
+  function haveKew(){
+    var n = 0;
+    for (var k in KEW) if (KEW.hasOwnProperty(k)) n++;
+    return n > 0;
+  }
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -812,19 +830,21 @@
      spinner come first, so Quick start aims at what is left. */
   function loadOf(k){ return k.on.length + k.kun.length + k.words.length; }
   function bands(){
-    var graded = K.kanji.filter(function(k){ return LV[k.k]; });
-    if (graded.length > K.kanji.length / 2){
-      return { easy: graded.filter(function(k){ return LV[k.k] <= 1; }),
-               medium: graded.filter(function(k){ return LV[k.k] === 2; }),
-               hard: graded.filter(function(k){ return LV[k.k] >= 3; }) };
+    if (haveKew()){
+      var out = {};
+      KEWY.forEach(function(y){
+        out[kewBandId(y)] = K.kanji.filter(function(k){ return kewOf(k.k) === y; });
+      });
+      return out;
     }
+    /* No sequence of his: fall back to how much there is to keep straight
+       about a kanji, which is what this did before he sent Q34. */
     var all = K.kanji.slice().sort(function(a, b){
       return loadOf(a) - loadOf(b) || a.k.localeCompare(b.k);
     });
     var third = Math.floor(all.length / 3);
-    return { easy: all.slice(0, third),
-             medium: all.slice(third, third * 2),
-             hard: all.slice(third * 2) };
+    return { y7: all.slice(0, third), y8: all.slice(third, third * 2),
+             y9: all.slice(third * 2), y10: [] };
   }
   function quickPick(band, n){
     var pool = band ? bands()[band] : K.kanji.slice();
@@ -838,20 +858,23 @@
   }
   function bandLine(){
     var b = bands();
-    if (!K.kanji.filter(function(k){ return LV[k.k]; }).length)
-      return "Easy, medium and hard here mean how much there is to keep "
-           + "straight about a kanji: its readings and the words it turns up in.";
-    return "Easy, medium and hard here mean the year a kanji is taught in "
-         + "Japanese primary school: year 1 is easy (" + b.easy.length
-         + " of them), year 2 medium (" + b.medium.length + "), year 3 and "
-         + "above hard (" + b.hard.length + "). That is the Japanese school "
-         + "order, not the order you meet them at school here.";
+    if (!haveKew())
+      return "The three bands here mean how much there is to keep straight "
+           + "about a kanji: its readings and the words it turns up in.";
+    return "The years here are the years you meet each kanji at school: "
+         + b.y7.length + " in Year 7, " + b.y8.length + " in Year 8, "
+         + b.y9.length + " in Year 9. The other " + b.y10.length
+         + " come in Years 10 to 12.";
   }
+  /* Quick start, by the year a student met them. Any 20 leads, then his
+     years hardest-last, so a Year 10 opening the rung sees their own year
+     before the ones they have not been taught. */
   var QUICK = [
-    { id:"any",    en:"Any 20",        ja:"どれでも 20",  n:20, band:null },
-    { id:"hard",   en:"10 hard ones",  ja:"むずかしい 10", n:10, band:"hard" },
-    { id:"medium", en:"10 medium ones", ja:"ふつう 10",   n:10, band:"medium" },
-    { id:"easy",   en:"10 easy ones",  ja:"やさしい 10",  n:10, band:"easy" }
+    { id:"any", en:"Any 20",             ja:"どれでも 20",   n:20, band:null },
+    { id:"y7",  en:"10 from Year 7",     ja:"7ねんせい 10",  n:10, band:"y7" },
+    { id:"y8",  en:"10 from Year 8",     ja:"8ねんせい 10",  n:10, band:"y8" },
+    { id:"y9",  en:"10 from Year 9",     ja:"9ねんせい 10",  n:10, band:"y9" },
+    { id:"y10", en:"10 from Years 10-12", ja:"10〜12ねんせい 10", n:10, band:"y10" }
   ];
   function picked(){
     var C = cardsState();
@@ -1330,15 +1353,15 @@
      with one year-1 kanji and one year-4 kanji is hard, because the year-4
      one is what will stop a student. A word whose kanji carry no year sits
      in no band and only Everything deals it. */
-  var BANDOF = {};  /* rung id -> "easy" | "medium" | "hard", or "" */
+  var BANDOF = {};  /* rung id -> "y7" | "y8" | "y9" | "y10", or "" */
   function wordBand(w){
+    if (!haveKew()) return null;
     var top = 0;
     (w.from || []).forEach(function(c){
-      var lv = LV[c] || 0;
-      if (lv > top) top = lv;
+      var y = kewOf(c);
+      if (y > top) top = y;
     });
-    if (!top) return null;
-    return top <= 1 ? "easy" : (top === 2 ? "medium" : "hard");
+    return top ? kewBandId(top) : null;
   }
   function bandPool(pool, band){
     if (!band) return pool;
@@ -1379,11 +1402,9 @@
     { id:"N5", en:"N5" }, { id:"N4", en:"N4" },
     { id:"N3", en:"N3" }, { id:"N2", en:"N2 and up" }
   ];
-  var BANDS = [
-    { id:"easy",   en:"Easy",   ja:"やさしい" },
-    { id:"medium", en:"Medium", ja:"ふつう" },
-    { id:"hard",   en:"Hard",   ja:"むずかしい" }
-  ];
+  var BANDS = KEWY.map(function(y){
+    return { id: kewBandId(y), en: KEW_EN[y], ja: KEW_JA[y] };
+  });
   function catName(cat){
     var c = null;
     (K.cats || []).forEach(function(x){ if (x.id === cat) c = x; });
@@ -1411,7 +1432,7 @@
       + '</div>'
       + '<div class="catrow" id="bandrow">'
       + '<button data-band=""' + (band ? "" : ' class="on"')
-      + '><b>Any level</b><span>どれでも</span></button>'
+      + '><b>Any year</b><span>どのとしでも</span></button>'
       + BANDS.map(function(x){
           return '<button data-band="' + esc(x.id) + '"'
             + (band === x.id ? ' class="on"' : "")
@@ -1438,7 +1459,7 @@
       + '</div>'
       + '<p class="startnote">' + left + ' of ' + mine.length + ' '
       + (cat ? esc((catName(cat) || {}).en || "") + " words" : "words")
-      + (band ? " at this level" : "")
+      + (band ? " from this year" : "")
       + ' still to get right. A set takes the ones you have not had right yet.'
       + (band ? ' ' + esc(bandLine()) : "")
       + (lv ? ' JLPT levels are not official: the exam has published no '
@@ -2131,7 +2152,9 @@
     if (id === "cat"){ var c = catName(k.cat); return c ? c.en + " · " + c.ja : ""; }
     if (id === "grade"){
       var g = (window.KANJI_LEVELS && KANJI_LEVELS.grade) ? KANJI_LEVELS.grade[k.k] : null;
-      return g ? ("Taught in year " + g + " in Japan") : "Not in the primary six hundred";
+      var mine = haveKew() ? KEW_EN[kewOf(k.k)] : null;
+      var jp = g ? "year " + g + " in Japan" : "not in the primary six hundred";
+      return mine ? (mine + " here, " + jp) : ("Taught in " + jp);
     }
     if (id === "word"){
       var w = (k.words || [])[0];
@@ -2664,20 +2687,30 @@
                    5:"Year 5 in Japan", 6:"Year 6 in Japan",
                    8:"Junior high in Japan", 0:"Not a kanji" };
   function gradeOf(k){ return LV[k.k] || 0; }
-  /* The 200 in order, easiest first; 々 has no year and goes last. */
+  /* ---- the order the tick list runs in ----
+     His own sequence, since Q34. A Year 10 ticking this list now works
+     down the years they were taught in, which is what makes "my ticks
+     thin out around Year 9" a sentence they can act on. Inside one of his
+     years the Japanese school year breaks the tie, because within a year
+     that is still the only published measure of difficulty, and his list
+     order breaks the rest.                                              */
   var SHIN_ORDER = K.kanji.slice().sort(function(a, b){
+    var ya = kewOf(a.k), yb = kewOf(b.k);
+    if (ya !== yb) return ya - yb;
     var ga = gradeOf(a) || 99, gb = gradeOf(b) || 99;
     return ga - gb || K.kanji.indexOf(a) - K.kanji.indexOf(b);
   });
   function shinBands(){
     var out = [], last = null;
     SHIN_ORDER.forEach(function(k){
-      var g = gradeOf(k);
-      if (!last || last.g !== g){ last = { g: g, list: [] }; out.push(last); }
+      var y = kewOf(k.k);
+      if (!last || last.y !== y){ last = { y: y, g: gradeOf(k), list: [] };
+                                  out.push(last); }
       last.list.push(k);
     });
     return out;
   }
+  function shinBandName(b){ return KEW_EN[b.y] || GRADE_EN[b.g] || "No year"; }
 
   var shinState = null;     /* null = not started; else the run in progress */
   function shinStore(){
@@ -2780,7 +2813,7 @@
       + foot('<button class="btn sm" id="shindone">See my result</button>');
     $("bands").innerHTML = bands.map(function(b, i){
       return '<div class="shinband"><div class="lvl">'
-        + esc(GRADE_EN[b.g] || "No year") + ' <i>' + b.list.length + '</i>'
+        + esc(shinBandName(b)) + ' <i>' + b.list.length + '</i>'
         + '<button class="shinband-all" data-band="' + i + '"></button>'
         + '</div>'
         + '<div class="chips">' + b.list.map(function(k){
@@ -2790,9 +2823,14 @@
               + '" title="' + esc(k.en) + '">' + esc(k.k) + '</button>';
           }).join("") + '</div></div>';
     }).join("")
-      + '<p class="startnote">Easiest first. The order is the school year '
-      + 'each kanji is taught in Japan, which is the only published measure '
-      + 'of difficulty. It is not the order you met them in class.</p>';
+      + '<p class="startnote">'
+      + (haveKew()
+          ? 'The order is the year you meet each kanji at school. Years 7, '
+            + '8 and 9 are the ones your teacher has set out. The rest of '
+            + 'the 200 come in Years 10 to 12.'
+          : 'Easiest first, by the school year each kanji is taught in '
+            + 'Japan. That is not the order you met them in class.')
+      + '</p>';
     each($("bands"), "[data-k]", function(b){
       b.onclick = function(){
         var k = b.dataset.k;
@@ -2895,10 +2933,17 @@
         if ((st.facets[k.k] || {})[f.id]) tally[f.id]++;
       });
     });
+    /* The band name goes in beside the index because しんだん reads this
+       run from storage and has no copy of the kanji list to work it out
+       from. A name survives a change to the list's order; an index does
+       not. */
+    var ceilAt = shinCeiling(st.known);
     store.runs.push({ at: shinToday(), n: known.length, known: known.join(""),
                       sample: st.sample.map(function(k){ return k.k; }).join(""),
                       tally: tally, asked: asked,
-                      ceil: shinCeiling(st.known) });
+                      ceil: ceilAt,
+                      band: ceilAt < SHIN_ORDER.length
+                        ? (KEW_EN[kewOf(SHIN_ORDER[ceilAt].k)] || "") : "" });
     save();
     doneQuiet("shin");
   }
@@ -2917,9 +2962,18 @@
     var st = shinState;
     var runs = shinStore().runs, r = runs[runs.length - 1];
     var prev = runs.length > 1 ? runs[runs.length - 2] : null;
-    var ceilAt = r.ceil, n = SHIN_ORDER.length;
+    /* Worked out from the kanji this run ticked, not from the index it
+       stored: the list order changed when his sequence arrived, and an
+       index into the old order would now point at the wrong kanji. */
+    var mark = {};
+    (r.known || "").split("").forEach(function(c){ mark[c] = 1; });
+    var ceilAt = r.known ? shinCeiling(mark) : r.ceil;
+    var n = SHIN_ORDER.length;
     var ahead = SHIN_ORDER.filter(function(k){ return !st.known[k.k]; });
-    var band = ceilAt < n ? GRADE_EN[gradeOf(SHIN_ORDER[ceilAt])] : null;
+    var band = ceilAt < n
+      ? (haveKew() ? KEW_EN[kewOf(SHIN_ORDER[ceilAt].k)]
+                   : GRADE_EN[gradeOf(SHIN_ORDER[ceilAt])])
+      : null;
 
     /* The five facets, measured on the sample and carried across the
        whole tick list as a proportion. The sample is eight, so the figure
@@ -3337,6 +3391,9 @@
       return { phase: st ? st.phase : null,
                order: SHIN_ORDER.map(function(k){ return k.k; }),
                grades: SHIN_ORDER.map(gradeOf),
+               /* his year for each one, since that is what the list is
+                  ordered by now */
+               years: SHIN_ORDER.map(function(k){ return kewOf(k.k); }),
                ticked: st ? Object.keys(st.known).length : 0,
                sample: st ? st.sample.map(function(k){ return k.k; }) : [],
                runs: (S.shin && S.shin.runs ? S.shin.runs : []).map(function(r){

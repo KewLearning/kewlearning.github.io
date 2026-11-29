@@ -6,10 +6,16 @@
    is taught in Japanese primary school, which is a published fact rather
    than anybody's judgement.
 
+   SUPERSEDED AS THE THING THE APP BANDS BY, 2026-11-27. He answered Q34
+   with his own sequence, and it lives in data/kew-years.js: Years 7, 8 and
+   9, 93 of the 200. That file bands the app now. This one is still read,
+   in two places only: as the second half of あてる's year clue ("Year 8
+   here, year 2 in Japan"), and to break ties inside one of his years,
+   where the Japanese school year is still the only published measure of
+   difficulty.
+
    IT IS NOT HIS SEQUENCE. A Japanese child meets 日 in their first year;
-   a Year 7 in Melbourne meets it when he teaches it. The app says so where
-   a student can see it, and Q34 asks him for his own year levels, which
-   would replace this file with one column from his spreadsheet.
+   a Year 7 in Melbourne meets it when he teaches it.
 
    WHERE IT COMES FROM. Two independent lists, cross-checked here: the
    grade lists in the npm package kanji-data 1.1.0, which are derived from
