@@ -6,10 +6,10 @@
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#16375e">
 <title>しんだん · where am I up to?</title>
-<meta name="description" content="Year 10 into Year 11: tick what you can do, and get a page telling you where you are.">
+<meta name="description" content="Year 10 into Year 11: tick the grammar and particles you can use, and get a page telling you where you are.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23eef1f5'/%3E%3Crect x='9' y='9' width='46' height='46' rx='6' fill='%2316375e'/%3E%3Cpath d='M20 34l8 8 16-18' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts.css?v=20261129a">
-<link rel="stylesheet" href="shell.css?v=20261129a">
+<link rel="stylesheet" href="fonts.css?v=20261130a">
+<link rel="stylesheet" href="shell.css?v=20261130a">
 <style>
   /* The same shell as the rest of ジャプリ, so a student who has used
      もじ already knows this one. What is different is that nothing
@@ -17,11 +17,12 @@
      ticking their own boxes has not got anything right, and a number that
      went up for ticking would teach them to tick. */
   :root{
-    --w-bunpou:#f1f0ec;  --w-kekka:#eef2f8;
-    --i-bunpou:#4a5a52;  --i-kekka:#2f5fa8;
+    --w-bunpou:#f1f0ec;  --w-joshi:#f3efe9;  --w-kekka:#eef2f8;
+    --i-bunpou:#4a5a52;  --i-joshi:#6b4f3c;  --i-kekka:#2f5fa8;
   }
   [hidden]{display:none !important}
   body[data-rung="bunpou"]{background:var(--w-bunpou);--rung:var(--i-bunpou)}
+  body[data-rung="joshi"]{background:var(--w-joshi);--rung:var(--i-joshi)}
   body[data-rung="kekka"]{background:var(--w-kekka);--rung:var(--i-kekka)}
 
   /* ---- the quick way in, the same box もじ uses ---- */
@@ -45,10 +46,16 @@
        color:var(--deep);background:var(--paper);border:1.5px solid var(--line);
        border-radius:999px;padding:2px 10px;cursor:pointer}
   .grpall:first-of-type{margin-left:auto}
+  .grpalls .grpall:first-of-type{margin-left:0}
   .grpall:hover,.grpall:focus-visible{border-color:var(--deep);outline:none}
   .grpall[aria-pressed="true"]{background:color-mix(in srgb,var(--deep) 12%,var(--paper));
        border-color:var(--deep)}
 
+  .gnote{margin:0 0 7px;font-size:12px;color:var(--muted)}
+  ruby rt{font-size:.5em;font-family:var(--jp);color:var(--muted)}
+  .pat b ruby rt{font-size:.45em}
+  .grpalls{display:flex;gap:6px;margin-left:auto}
+  .grphand{margin-top:8px;display:flex;justify-content:flex-end}
   .rows{display:flex;flex-direction:column;gap:7px}
   .prow{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2fr) auto;
        gap:11px;align-items:start;border:1.5px solid var(--line);
@@ -98,9 +105,14 @@
   .prow2 u{text-decoration:none;color:var(--muted);white-space:nowrap}
   .hand{border:2px solid var(--deep);border-radius:12px;background:var(--paper);
        padding:11px 13px;margin:0 0 14px}
-  .hand b{display:block;font-size:12.5px;letter-spacing:.07em;
+  /* The direct child only: a <b> inside one of the card's sentences is a
+     particle group's name, not a second heading, and display:block put it
+     on a line of its own with the comma after it stranded. */
+  .hand > b{display:block;font-size:12.5px;letter-spacing:.07em;
        text-transform:uppercase;color:var(--deep);margin-bottom:5px}
+  .hand p b{font-family:var(--jp);color:var(--deep)}
   .hand p{margin:0 0 9px;font-size:13.5px;line-height:1.5}
+  .hand .prof{margin:0 0 11px}
   .hand .btn{margin-right:7px}
   .runs{margin:12px 0 2px;font-size:13px;color:var(--muted)}
   .runs b{display:block;font-size:12.5px;letter-spacing:.07em;
@@ -129,11 +141,13 @@
 </div>
 <nav class="steps" id="steps"></nav>
 <main id="main"></main>
-<script src="hub.js?v=20261129a"></script>
-<script src="welcome.js?v=20261129a" data-ja="しんだん" data-en="WHERE AM I UP TO?"></script>
-<script src="tabs.js?v=20261129a"></script>
-<script src="data/grammar.js?v=20261129a"></script>
-<script src="app.js?v=20261129a"></script>
-<div class="build" aria-hidden="true">build 2026-11-29a</div>
+<script src="hub.js?v=20261130a"></script>
+<script src="welcome.js?v=20261130a" data-ja="しんだん" data-en="WHERE AM I UP TO?"></script>
+<script src="tabs.js?v=20261130a"></script>
+<script src="data/joshi.js?v=20261130a"></script>
+<script src="data/joshi-none.js?v=20261130a"></script>
+<script src="data/grammar.js?v=20261130a"></script>
+<script src="app.js?v=20261130a"></script>
+<div class="build" aria-hidden="true">build 2026-11-30a</div>
 </body>
 </html>
