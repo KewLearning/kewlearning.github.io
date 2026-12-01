@@ -17,36 +17,38 @@
    sheets were read for what they teach, which is not anybody's property,
    and every sentence below is a fresh one.
 
-   WHAT IS DELIBERATELY NOT HERE. ウイークエンド and 来週 are both on his
-   sheets and both are arguable: a Melbourne textbook may want ウイークエンドに
-   or ウイークエンドは, and 来週 can stand bare or take に depending on what
-   the sentence is doing. Guessing which he teaches would put a wrong answer
-   in front of a student, so the question is in QUESTIONS_FOR_ANDREW.md and
-   neither word appears below.
+   ウイークエンド AND 来週, answered 2026-12-01 (Q36). Both are on his
+   sheets and both looked arguable, so they were left out and asked about
+   rather than guessed. His answer: は is the preferred one, and に, には
+   or no particle at all are all accepted. They are one row below, and the
+   row says both halves of that, because a student who writes に and is
+   told only that は is right learns the wrong lesson.
 
    One window. line, then pure JSON. No comments inside the object.      */
 
 window.JOSHI_NONE = {
  "schema_version": 1,
- "source": "written for this repo, 2026-11-30, not checked by Andrew",
+ "source": "written for this repo, 2026-11-30; the ウイークエンド row is his ruling of 2026-12-01",
  "panel": {
   "id": "nashi",
   "ja": "なし",
-  "en": "When no particle is needed",
-  "note": "Drafted here, not from the kanji list or the booklet.",
+  "en": "Time words, and what each one takes",
+  "note": "Drafted here, not from the booklet. Your teacher has ruled on the last row.",
   "marks": [
    ["よく・ときどき・いつも", "take no particle. They sit in front of the verb."],
    ["きのう・あした・今日[きょう]", "take no particle when they say when."],
    ["毎日[まいにち]", "takes no particle either. How often is not a place or a time on a clock."],
    ["あるいて", "takes no particle. It says how you went."],
-   ["七時[しちじ]・月曜日[げつようび]", "DO take に, because a clock time or a day is one point in time."]
+   ["七時[しちじ]・月曜日[げつようび]", "DO take に, because a clock time or a day is one point in time."],
+   ["ウイークエンド・来週[らいしゅう]", "take は when they set the scene. に, には and no particle are accepted too."]
   ],
   "egs": [
    ["よくテレビを見[み]ます。", "I often watch TV."],
    ["あした学校[がっこう]へ行[い]きます。", "I am going to school tomorrow."],
    ["毎日[まいにち]ピアノをれんしゅうします。", "I practise the piano every day."],
    ["あるいて帰[かえ]りました。", "I walked home."],
-   ["七時[しちじ]に起[お]きます。", "I get up at seven."]
+   ["七時[しちじ]に起[お]きます。", "I get up at seven."],
+   ["ウイークエンドはサッカーをします。", "On the weekend I play soccer."]
   ]
  }
 };
