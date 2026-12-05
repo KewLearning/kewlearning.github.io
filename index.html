@@ -128,7 +128,53 @@
      the run of tiles is unbroken and only the colour says where one group
      stops. Above 760px the label moves into the left margin and the group
      costs no vertical space whatsoever. */
+  /* ---- a band folds ----
+     Andrew, 2026-12-05: the categories take up too much screen real
+     estate, so each is a heading that opens. <details> is the device
+     because it needs no script to work: a student with JavaScript off,
+     or on a browser that broke the script, still gets every tool on the
+     page by tapping a heading. The arrow is drawn in CSS rather than
+     typed, so it turns with the section and never has to be translated. */
   .band{background:var(--b);padding:11px 14px}
+  .band > summary{list-style:none;cursor:pointer;user-select:none;
+       padding:4px 2px;margin:0;border-radius:8px;min-height:40px;
+       align-items:center}
+  .band > summary::-webkit-details-marker{display:none}
+  .band > summary::after{content:"";margin-left:auto;width:9px;height:9px;
+       border-right:2.5px solid var(--i);border-bottom:2.5px solid var(--i);
+       transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s ease;
+       opacity:.75}
+  .band[open] > summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+  .band > summary:hover::after{opacity:1}
+  .band > summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .lab .n{font-style:normal;font-weight:700;font-size:.78em;opacity:.7;
+       border:1.5px solid currentColor;border-radius:999px;padding:0 7px;
+       line-height:1.5}
+  .band[open] > .grid{margin-top:8px}
+  @media (prefers-reduced-motion:reduce){ .band > summary::after{transition:none} }
+
+  /* ---- the year chooser ----
+     A newcomer in Year 7 lands here knowing one thing about themselves:
+     their year. Picking it narrows every shelf to what is theirs plus
+     what belongs to no year in particular, opens the shelves that have
+     something, and closes the ones that do not. Everything is the
+     default, because a page that hides things before being asked to is
+     a page that looks broken. */
+  .years{display:flex;flex-wrap:wrap;gap:7px;align-items:center;
+       justify-content:center;padding:0 14px 14px}
+  .years .yl{width:100%;text-align:center;font-size:.78rem;font-weight:700;
+       letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+       margin-bottom:2px}
+  .years button{min-height:42px;min-width:46px;padding:8px 14px;
+       border-radius:999px;border:1.5px solid var(--line);background:var(--paper);
+       color:var(--ink);font-family:inherit;font-size:.95rem;font-weight:700;
+       cursor:pointer}
+  .years button:hover{border-color:var(--accent);color:var(--accent)}
+  .years button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);
+       color:var(--bg)}
+  .yrsay{width:100%;text-align:center;font-size:.82rem;color:var(--muted);
+       margin-top:4px;min-height:1.2em}
+  .tile[hidden],.band[hidden]{display:none !important}
   .band + .band{border-top:1px solid rgba(0,0,0,.07)}
   @media (prefers-color-scheme:dark){ .band + .band{border-top-color:rgba(255,255,255,.07)} }
   .lab{font-size:.8rem;font-weight:700;color:var(--i);letter-spacing:.04em;
@@ -208,6 +254,18 @@
     <p>中高生のための日本語れんしゅう道具 · Practice tools for secondary Japanese. No account, no login, nothing to download.</p>
   </header>
 
+  <nav class="years" id="years" aria-label="Choose your year">
+    <span class="yl">Which year are you in?</span>
+    <button data-y="7" type="button">Year 7</button>
+    <button data-y="8" type="button">Year 8</button>
+    <button data-y="9" type="button">Year 9</button>
+    <button data-y="10" type="button">Year 10</button>
+    <button data-y="11" type="button">Year 11</button>
+    <button data-y="12" type="button">Year 12</button>
+    <button data-y="" type="button" aria-pressed="true">Everything</button>
+    <span class="yrsay" id="yrsay"></span>
+  </nav>
+
   <main id="tools">
     <!-- The Japan Study Tour app is deliberately not listed here. It pairs
          dates with the places fourteen students will be, so it is handed out
@@ -218,147 +276,156 @@
          starts, not something they find at the bottom. Andrew could not see
          it under Getting better: five shelves down, on a card that said
          "Where am I up to?" and never said grammar. -->
-    <section class="band" style="--b:var(--b5);--i:var(--i5)">
-      <div class="lab"><span class="en">Start here</span><em>はじめに</em></div>
+    <details class="band" style="--b:var(--b5);--i:var(--i5)" data-band="start-here" open>
+      <summary class="lab"><span class="en">Start here</span><em>はじめに</em><i class="n">3</i></summary>
+      
       <div class="grid">
-        <a class="tile t" href="shindan/">
+        <a class="tile t" href="shindan/" data-year="10 11">
           <h3><span class="e">✅</span><span class="en">Grammar self-check</span><span class="ja">しんだん</span></h3>
           <p>Year 10 into Year 11. Tick the 65 grammar patterns and the
              particles you can use, and get a page back.</p>
         </a>
-        <a class="tile t" href="kanjicheck/">
+        <a class="tile t" href="kanjicheck/" data-year="any">
           <h3><span class="e">漢</span><span class="en">Kanji self-check</span><span class="ja">かんじチェック</span></h3>
           <p>Tick the kanji you can read, answer five questions about eight
              of them, and see where your kanji thin out.</p>
         </a>
-        <a class="tile t" href="kanacheck/">
+        <a class="tile t" href="kanacheck/" data-year="any">
           <h3><span class="e">あ</span><span class="en">Kana at speed</span><span class="ja">かなチェック</span></h3>
           <p>Tap the reading. The next card comes up by itself, and the ones
              you miss come back in the next round.</p>
         </a>
       </div>
-    </section>
+    </details>
 
-    <section class="band" style="--b:var(--b1);--i:var(--i1)">
-      <div class="lab"><span class="en">Units</span><em>単元</em></div>
+    <details class="band" style="--b:var(--b1);--i:var(--i1)" data-band="units" open>
+      <summary class="lab"><span class="en">Units</span><em>単元</em><i class="n">4</i></summary>
+      
             <div class="grid">
-        <a class="tile" href="mega/">
+        <a class="tile" href="mega/" data-year="7" data-unit="Unit 9">
           <h3><span class="e">🚌</span><span class="en">Megasentence</span><span class="ja">メガセンテンス</span></h3>
           <p>Year 7 Unit 9. Day, who, transport, place, and the verb.</p>
         </a>
-        <a class="tile" href="hito/">
+        <a class="tile" href="hito/" data-year="8">
           <h3><span class="e">🧑</span><span class="en">Describing people</span><span class="ja">ひと</span></h3>
           <p>Year 8. Hair, eyes, clothes, and dress a figure by ear.</p>
         </a>
-        <a class="tile" href="jinbutsu/">
+        <a class="tile" href="jinbutsu/" data-year="9" data-unit="Unit 12">
           <h3><span class="e">🗾</span><span class="en">Historical figures</span><span class="ja">れきしの人</span></h3>
           <p>Year 9 Unit 12. Six people, the grammar, a pattern wheel, and write your own.</p>
         </a>
-        <a class="tile t" href="unit10/">
+        <a class="tile t" href="unit10/" data-year="9" data-unit="Unit 10">
           <h3><span class="e">🗂️</span><span class="en">Abilities and preferences</span><span class="ja">ユニット10</span></h3>
           <p>Year 9 Unit 10. What you can do and what you like, start to finish.</p>
         </a>
       </div>
-    </section>
+    </details>
 
-    <section class="band" style="--b:var(--b1);--i:var(--i1)">
-      <div class="lab"><span class="en">Exams</span><em>しけん</em></div>
+    <details class="band" style="--b:var(--b1);--i:var(--i1)" data-band="exams">
+      <summary class="lab"><span class="en">Exams</span><em>しけん</em><i class="n">4</i></summary>
+      
       <div class="grid">
-        <a class="tile" href="exam10/">
+        <a class="tile" href="exam10/" data-year="10">
           <h3><span class="e">📝</span><span class="en">Year 10 exam practice</span><span class="ja">しけん・十年生</span></h3>
           <p>The Semester 2 paper: reading, grammar, kanji, essay.</p>
         </a>
-        <a class="tile" href="exam11/">
+        <a class="tile" href="exam11/" data-year="11">
           <h3><span class="e">📝</span><span class="en">Year 11 exam practice</span><span class="ja">しけん・十一年生</span></h3>
           <p>Unit 2: translation, two readings, essay.</p>
         </a>
-        <a class="tile t" href="written/">
+        <a class="tile t" href="written/" data-year="12" data-unit="Units 3 and 4">
           <h3><span class="e">🖊️</span><span class="en">VCE written exam</span><span class="ja">ひっきしけん</span></h3>
           <p>Units 3 and 4. Grammar, errors, listening, reading, writing.</p>
         </a>
-        <a class="tile t" href="oralexam/">
+        <a class="tile t" href="oralexam/" data-year="12" data-unit="Units 3 and 4">
           <h3><span class="e">🎤</span><span class="en">VCE oral exam</span><span class="ja">オーラルしけん</span></h3>
           <p>Units 3 and 4: question bank, mock exam, drills.</p>
         </a>
       </div>
-    </section>
+    </details>
 
-    <section class="band" style="--b:var(--b2);--i:var(--i2)">
-      <div class="lab"><span class="en">Grammar</span><em>文法</em></div>
+    <details class="band" style="--b:var(--b2);--i:var(--i2)" data-band="grammar">
+      <summary class="lab"><span class="en">Grammar</span><em>文法</em><i class="n">3</i></summary>
+      
       <div class="grid">
-        <a class="tile" href="grammar/">
+        <a class="tile" href="grammar/" data-year="any">
           <h3><span class="e">🧩</span><span class="en">Grammar Hub</span><span class="ja">文法ハブ</span></h3>
           <p>Three levels, 38 patterns. Pick what you need and drill it.</p>
         </a>
-        <a class="tile" href="kihon/">
+        <a class="tile" href="kihon/" data-year="any">
           <h3><span class="e">📅</span><span class="en">Dates, times, counters</span><span class="ja">きほん</span></h3>
           <p>Years 7 to 12. The irregular readings, drilled hardest.</p>
         </a>
-        <a class="tile" href="joshi/">
+        <a class="tile" href="joshi/" data-year="any">
           <h3><span class="e">🔗</span><span class="en">Particles</span><span class="ja">じょし</span></h3>
           <p>Years 7 to 12. What each one marks, and spot the wrong one.</p>
         </a>
       </div>
-    </section>
-    <section class="band" style="--b:var(--b3);--i:var(--i3)">
-      <div class="lab"><span class="en">Characters</span><em>文字</em></div>
+    </details>
+    <details class="band" style="--b:var(--b3);--i:var(--i3)" data-band="characters">
+      <summary class="lab"><span class="en">Characters</span><em>文字</em><i class="n">1</i></summary>
+      
       <div class="grid">
-        <a class="tile t" href="vcekanji/">
+        <a class="tile t" href="vcekanji/" data-year="any">
           <h3><span class="e">あ</span><span class="en">Kana and kanji</span><span class="ja">もじ</span></h3>
           <p>Drill hiragana and katakana, then look up a kanji, read it and type it.</p>
         </a>
       </div>
-    </section>
+    </details>
 
 
-    <section class="band" style="--b:var(--b4);--i:var(--i4)">
-      <div class="lab"><span class="en">Getting better</span><em>じょうたつ</em></div>
+    <details class="band" style="--b:var(--b4);--i:var(--i4)" data-band="getting-better">
+      <summary class="lab"><span class="en">Getting better</span><em>じょうたつ</em><i class="n">2</i></summary>
+      
       <div class="grid">
-        <a class="tile t" href="read/">
+        <a class="tile t" href="read/" data-year="any">
           <h3><span class="e">⏱️</span><span class="en">Reading speed</span><span class="ja">すらすら</span></h3>
           <p>Short rounds against the clock.</p>
         </a>
-        <a class="tile t" href="levelup/">
+        <a class="tile t" href="levelup/" data-year="any">
           <h3><span class="e">🪜</span><span class="en">Level Up Wall</span><span class="ja">レベルアップの壁</span></h3>
           <p>One task answered at every level, Prep to 12.</p>
         </a>
       </div>
-    </section>
+    </details>
 
-    <section class="band" style="--b:var(--b7);--i:var(--i7)">
-      <div class="lab"><span class="en">Thinking</span><em>考える</em></div>
+    <details class="band" style="--b:var(--b7);--i:var(--i7)" data-band="thinking">
+      <summary class="lab"><span class="en">Thinking</span><em>考える</em><i class="n">2</i></summary>
+      
       <div class="grid">
-        <a class="tile" href="ronri/">
+        <a class="tile" href="ronri/" data-year="any">
           <h3><span class="e">🧩</span><span class="en">Logic puzzles</span><span class="ja">論理パズル</span></h3>
           <p>The clues are Japanese. One answer, and no guessing needed.</p>
         </a>
-        <a class="tile" href="oto/">
+        <a class="tile" href="oto/" data-year="any">
           <h3><span class="e">🔍</span><span class="en">Find the rule</span><span class="ja">おとのきまり</span></h3>
           <p>Work out the て-form rule, then the page runs your rule.</p>
         </a>
       </div>
-    </section>
+    </details>
 
-    <section class="band" style="--b:var(--b7);--i:var(--i7)">
-      <div class="lab"><span class="en">Play</span><em>遊ぶ</em></div>
+    <details class="band" style="--b:var(--b7);--i:var(--i7)" data-band="play">
+      <summary class="lab"><span class="en">Play</span><em>遊ぶ</em><i class="n">1</i></summary>
+      
       <div class="grid">
-        <a class="tile" href="timer/">
+        <a class="tile" href="timer/" data-year="any">
           <h3><span class="e">⏳</span><span class="en">Classroom timer</span><span class="ja">タイマー</span></h3>
           <p>Counts down in kanji numerals, big enough for the back row.</p>
         </a>
       </div>
-    </section>
+    </details>
 
-    <section class="band" style="--b:var(--b7);--i:var(--i7)">
-      <div class="lab"><span class="en">How to</span><em>つかいかた</em></div>
+    <details class="band" style="--b:var(--b7);--i:var(--i7)" data-band="how-to">
+      <summary class="lab"><span class="en">How to</span><em>つかいかた</em><i class="n">1</i></summary>
+      
       <div class="grid">
-        <a class="tile" href="how/">
+        <a class="tile" href="how/" data-year="any">
           <h3><span class="e">❓</span><span class="en">How to use ジャプリ</span><span class="ja">つかいかた</span></h3>
           <p>Turn the Japanese keyboard on, where your score lives, and
              getting around. The ? in any app opens this.</p>
         </a>
       </div>
-    </section>
+    </details>
 
     <div class="tail">
       <p><span class="dot"></span>ためし中 · a dot means a trial version your
@@ -371,7 +438,7 @@
   </main>
 
   <footer>
-    <div class="build-tag">JH build 2026-11-16b</div>
+    <div class="build-tag">JH build 2026-12-05a</div>
   </footer>
 
 </div>
@@ -395,6 +462,88 @@
     try { window.localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
     paint();
   });
+})();
+</script>
+<script>
+/* The year chooser, and which shelves are open.
+
+   Both are remembered, and both degrade: with no script the shelves are
+   plain <details> that still open, and every tile is on the page because
+   hiding is something this adds rather than something it takes away.
+
+   A tile carries data-year, read off what its own card says. A tool whose
+   card names no year is "any" and is never hidden: the chooser narrows
+   the page, and it must not decide for Andrew which year a general tool
+   belongs to. */
+(function () {
+  var YKEY = "japuri:year", BKEY = "japuri:shelves";
+  var bands = [].slice.call(document.querySelectorAll(".band"));
+  var btns = [].slice.call(document.querySelectorAll("#years [data-y]"));
+  var say = document.getElementById("yrsay");
+  var year = "";
+  try { year = window.localStorage.getItem(YKEY) || ""; } catch (e) {}
+
+  /* which shelves a student last had open, so the page comes back the
+     way they left it rather than the way it shipped */
+  var openMap = null;
+  try { openMap = JSON.parse(window.localStorage.getItem(BKEY) || "null"); } catch (e) {}
+  if (openMap) bands.forEach(function (b) {
+    var want = openMap[b.dataset.band];
+    if (typeof want === "boolean") b.open = want;
+  });
+  bands.forEach(function (b) {
+    b.addEventListener("toggle", function () {
+      var m = {};
+      bands.forEach(function (x) { m[x.dataset.band] = x.open; });
+      try { window.localStorage.setItem(BKEY, JSON.stringify(m)); } catch (e) {}
+    });
+  });
+
+  function fits(tile) {
+    if (!year) return true;
+    var y = (tile.dataset.year || "any").split(" ");
+    return y.indexOf("any") >= 0 || y.indexOf(year) >= 0;
+  }
+  function paint() {
+    var units = [];
+    bands.forEach(function (band) {
+      var n = 0, mine = false;
+      [].slice.call(band.querySelectorAll(".tile")).forEach(function (t) {
+        var ok = fits(t);
+        t.hidden = !ok;
+        if (ok) {
+          n++;
+          if (year && (t.dataset.year || "").split(" ").indexOf(year) >= 0) mine = true;
+          /* the unit a card names, so the line under the chooser can say
+             which units this year has without anybody typing them twice */
+          if (year && t.dataset.unit && (t.dataset.year || "").split(" ").indexOf(year) >= 0
+              && units.indexOf(t.dataset.unit) < 0) units.push(t.dataset.unit);
+        }
+      });
+      var tag = band.querySelector(".lab .n");
+      if (tag) tag.textContent = n;
+      band.hidden = n === 0;
+      /* A shelf opens itself only when it holds something belonging to
+         this year in particular. Opening every shelf that merely has a
+         general tool on it would unfold the whole page again, which is
+         the thing the folding was for. */
+      if (year && mine) band.open = true;
+    });
+    btns.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.y === year ? "true" : "false");
+    });
+    say.textContent = !year ? ""
+      : units.length ? "Year " + year + " \u00b7 " + units.join(", ")
+                     : "Showing Year " + year + " and the tools for any year.";
+  }
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      year = b.dataset.y;
+      try { window.localStorage.setItem(YKEY, year); } catch (e) {}
+      paint();
+    });
+  });
+  paint();
 })();
 </script>
 <!-- Bilingual by design, English first: the EN switch above is the only
