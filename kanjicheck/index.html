@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en-AU" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#16375e">
+<title>かんじチェック · which kanji do you know?</title>
+<meta name="description" content="Tick the kanji you can read, answer five questions about eight of them, and get a page showing where your kanji thin out.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f4f1e9'/%3E%3Crect x='9' y='9' width='46' height='46' rx='6' fill='%2316375e'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23fff' font-family='serif'%3E漢%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css?v=20261205a">
+<link rel="stylesheet" href="shell.css?v=20261205a">
+<style>
+  /* The kanji self-check, lifted out of もじ on 2026-12-05 and given a
+     page of its own. The styles below are that rung's, copied with it, so
+     the screens look the same as they did inside the other app. */
+  :root{
+    /* one hue per group, the same hues もじ uses, so a chip a student
+       learned there keeps its colour here */
+    --c-num:#2f5fa8;     --c-counter:#5a4fb0; --c-time:#8a4f9e;
+    --c-body:#b24a6a;    --c-place:#c0552f;   --c-school:#1f6f8f;
+    --c-people:#a3482f;  --c-adj:#6b6a2a;     --c-verb:#3f7a3a;
+    --c-nature:#2a8a7a;  --c-travel:#4a6ab5;  --c-colour:#7a5230;
+    --c-repeat:#6b6256;  --c-misc:#58616e;
+    --c-on:var(--c-misc);
+    /* one wash per tab */
+    --w-shin:#f1f0ec;  --w-kekka:#eef2f8;
+    --i-shin:#5a5240;  --i-kekka:#2f5fa8;
+  }
+  [hidden]{display:none !important}
+  body[data-rung="shin"]{background:var(--w-shin);--rung:var(--i-shin)}
+  body[data-rung="kekka"]{background:var(--w-kekka);--rung:var(--i-kekka)}
+
+.rule{flex:none;background:#fffbe9;border:1px solid #e0cf9a;border-radius:9px;
+        border-left:5px solid var(--rung,#e0cf9a);
+        padding:8px 11px;margin-bottom:9px;font-size:14px;line-height:1.45;
+        transition:opacity .4s}
+.rule b{font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+        color:var(--warm);display:block;margin-bottom:2px}
+main.folded .rule{display:none}
+.foot{flex:none;display:flex;align-items:center;gap:10px;margin-top:9px;
+        flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.btn{border:2px solid var(--deep);background:var(--deep);color:#fff;
+       border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer;
+       font-family:var(--font);font-size:14.5px;font-weight:700}
+/* Each group paints its own surfaces. One rule per group, and every
+     element that wants the colour asks for --c with the same class. */
+.cat-num{--c:var(--c-num)}
+.cat-counter{--c:var(--c-counter)}
+.cat-time{--c:var(--c-time)}
+.cat-body{--c:var(--c-body)}
+.cat-place{--c:var(--c-place)}
+.cat-school{--c:var(--c-school)}
+.cat-people{--c:var(--c-people)}
+.cat-adj{--c:var(--c-adj)}
+.cat-verb{--c:var(--c-verb)}
+.cat-nature{--c:var(--c-nature)}
+.cat-travel{--c:var(--c-travel)}
+.cat-colour{--c:var(--c-colour)}
+.cat-repeat{--c:var(--c-repeat)}
+.cat-misc{--c:var(--c-misc)}
+.ticks{display:flex;flex-direction:column;gap:6px}
+.tick{display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);
+       border-radius:10px;background:var(--paper);padding:8px 11px;cursor:pointer;
+       font-family:var(--font);font-size:14.5px;font-weight:600;color:var(--ink);
+       text-align:left}
+.tick b{flex:none;width:20px;height:20px;border:2px solid var(--line);
+       border-radius:5px;display:flex;align-items:center;justify-content:center;
+       font-size:13px;color:#fff;background:var(--paper)}
+.tick.on{border-color:var(--deep);background:#eef3f9}
+.tick.on b{background:var(--deep);border-color:var(--deep)}
+.tick span{font-family:var(--jp);font-weight:400;color:var(--muted);
+       font-size:13px;margin-left:auto}
+.fold .cats,.fold .chips{padding:10px 13px 13px;margin:0}
+/* ---- a set has a beginning, a middle and an end ----
+     Andrew did eighty words of よみかた because nothing told him how many
+     there were or how far he had come. The bar is the fix for the middle;
+     the panel before it is the beginning and the one after it is the end. */
+.runbar{position:relative;height:22px;border-radius:11px;background:var(--line-soft);
+       margin:0 0 12px;overflow:hidden}
+.runfill{height:100%;background:var(--deep);opacity:.85;transition:width .25s ease}
+.runsay{position:absolute;inset:0;display:flex;align-items:center;
+       justify-content:center;font-size:11.5px;font-weight:700;letter-spacing:.04em;
+       color:var(--ink);mix-blend-mode:normal}
+.startlead{font-size:15.5px;font-weight:700;text-align:center;margin:4px 0 12px}
+.startnote{font-size:12.5px;color:var(--muted);text-align:center;margin-top:12px;
+       line-height:1.55}
+.worth .tick{display:inline-block;font-style:normal;margin-left:9px;padding:1px 8px;
+       border:1px solid var(--line);border-radius:999px;font-size:11.5px;
+       font-variant-numeric:tabular-nums;color:var(--muted);background:var(--paper)}
+.quick button.ghosty{border-color:var(--line);background:var(--paper);
+       color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+       gap:8px}
+.quick button{border:2px solid var(--deep);border-radius:11px;
+       background:var(--paper);color:var(--deep);cursor:pointer;
+       padding:9px 10px;font-family:var(--font);text-align:center}
+.quick button:hover{background:color-mix(in srgb, var(--deep) 8%, var(--paper))}
+.quick b{display:block;font-size:15px;font-weight:700}
+.quick span{display:block;font-family:var(--jp);font-size:12.5px;
+       color:var(--muted);margin-top:1px}
+.panel .hint{margin-top:9px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;max-height:34vh;overflow:auto;
+       padding:2px}
+.chip{font-family:var(--jp);font-size:20px;line-height:1;width:40px;height:40px;
+       border:1.5px solid var(--line);border-radius:9px;background:var(--paper);
+       color:var(--muted);cursor:pointer}
+.chip.on{border-color:var(--c,var(--deep));color:var(--c,var(--deep));
+       background:color-mix(in srgb, var(--c,var(--deep)) 14%, var(--paper));
+       font-weight:700}
+.lvl{display:flex;align-items:center;gap:8px;font-size:12.5px;
+       letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+       margin:2px 0 7px}
+.lvl i{font-style:normal;font-size:11px;font-weight:700;color:var(--deep);
+       border:1.5px solid var(--line);border-radius:999px;padding:1px 8px}
+/* ---- the question screens ---- */
+.ask{max-width:620px;margin:0 auto;text-align:center}
+.ask .hint{margin-top:2px}
+.mark{border-left:4px solid var(--line);padding:6px 11px;margin:12px auto 0;
+       font-size:14px;max-width:620px;text-align:left}
+.mark .jp{font-family:var(--jp);font-size:19px}
+.mark p{font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:4px}
+.mark .gl{display:block;font-style:normal;font-weight:700;font-size:16px;
+       color:var(--ink);margin-top:2px}
+.mark .gl i{font-style:normal;font-weight:600;font-size:10.5px;
+       letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+       margin-left:8px;vertical-align:middle}
+@media (max-height:560px){
+    .rule{max-height:72px;overflow:auto}
+    .prompt{font-size:clamp(28px,6vw,40px)}
+  }
+/* ---- しんだん ----
+     Two hundred chips a student taps through, then a report they can take
+     away. The chips are the ones カード already uses, so the tap target
+     and the group colours are the same hand. */
+/* The shortcut has to be seen before the first tap, so it sits above
+     the kanji in a box of its own rather than reading as one more
+     control in a row of them. */
+.shinall{display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+       border:2px solid var(--deep);border-radius:12px;background:var(--paper);
+       padding:9px 12px;margin:0 2px 13px}
+.shinall b{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;
+       color:var(--deep)}
+.shinall span{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+@media (max-width:430px){ .shinall .btn{flex:1} }
+.shinband-all{margin-left:auto;font-family:inherit;font-size:11.5px;
+       font-weight:700;color:var(--deep);background:var(--paper);
+       border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;
+       cursor:pointer;letter-spacing:0;text-transform:none}
+.shinband-all:hover,.shinband-all:focus-visible{border-color:var(--deep);
+       outline:none}
+.shinband .lvl{display:flex;align-items:center;gap:8px}
+.shinfive .tick{flex-wrap:wrap;align-items:flex-start}
+.shinfive .tick b{margin-top:2px}
+.tnote{flex-basis:100%;font-style:normal;font-weight:500;font-size:12.5px;
+       color:var(--muted);line-height:1.4;padding-left:29px;margin-top:2px}
+/* The way out of the report and into practice. Bordered like the
+     Quick way in box at the other end, because they are the same kind of
+     thing: the obvious next tap. */
+.shinhand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+       border:2px solid var(--deep);border-radius:12px;background:var(--paper);
+       padding:10px 12px;margin:4px 0 13px}
+.shinhand b{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;
+       color:var(--deep)}
+.shinhand span{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+@media (max-width:430px){ .shinhand .btn{flex:1} }
+.shinwrap{display:block}
+.shinband{margin-bottom:12px}
+.shinband .chips{max-height:none;overflow:visible}
+.shinbig{font-family:var(--jp);font-size:92px;line-height:1.05;text-align:center;
+       color:var(--c,var(--deep));margin:4px 0 12px}
+.shinhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
+       border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:11px}
+.shinhead b{font-size:40px;line-height:1;color:var(--deep)}
+.shinhead span{font-size:15px;color:var(--muted)}
+.shinhead i{font-style:normal;font-size:12.5px;font-weight:700;
+       color:var(--deep);border:1.5px solid var(--line);border-radius:999px;
+       padding:2px 9px}
+.shinprof{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.shinrow{display:grid;grid-template-columns:104px 1fr auto;gap:9px;
+       align-items:center;font-size:13.5px}
+.shinrow b{display:flex;flex-direction:column;font-size:12.5px;
+       font-weight:700;line-height:1.25}
+.shinrow b u{text-decoration:none;font-family:var(--jp);font-size:12px;
+       font-weight:600;color:var(--muted)}
+.shinbar{grid-column:2;height:10px;border-radius:999px;background:var(--line);
+       overflow:hidden}
+.shinbar i{display:block;height:100%;background:var(--deep);border-radius:999px}
+.shinrow u{text-decoration:none;color:var(--muted);white-space:nowrap}
+.shinrow em{grid-column:2 / -1;font-style:normal;font-size:12px;
+       color:var(--muted)}
+.shinahead .chip{cursor:default}
+.shinmore{align-self:center;font-size:12.5px;color:var(--muted);padding:0 6px}
+.shinruns{margin:12px 0 2px;font-size:13px;color:var(--muted)}
+.shinruns b{display:block;font-size:12.5px;letter-spacing:.07em;
+       text-transform:uppercase;margin-bottom:5px}
+.shinrun{display:inline-flex;align-items:baseline;gap:7px;margin:0 7px 5px 0;
+       border:1.5px solid var(--line);border-radius:999px;padding:2px 10px}
+.shinrun i{font-style:normal;font-weight:700;color:var(--deep)}
+@media print{
+    @page{margin:14mm}
+    body{background:#fff;display:block;overflow:visible;font-size:12pt}
+    .bar,.steps,.foot,.rule,.howto,.tip,#ptstip,.hubhome,.hubhelp,.hubfull,
+    .build,.quick,.shinahead .shinmore{display:none !important}
+    main,.work,.ask{display:block;overflow:visible;padding:0;margin:0;
+         max-height:none;height:auto;border:0;background:#fff}
+    .shinrep{page-break-inside:auto}
+    .shinhead b{font-size:34pt}
+    .chip{border-color:#999;color:#333;-webkit-print-color-adjust:exact;
+         print-color-adjust:exact}
+    .shinbar{border:1px solid #999}
+    .shinbar i{background:#444}
+  }
+.quick.kanaq{margin-bottom:13px}
+</style>
+</head>
+<body class="showen">
+<div class="bar">
+  <h1>かんじチェック<span>which kanji do you know?</span></h1>
+  <div class="sp"></div>
+</div>
+<nav class="steps" id="steps"></nav>
+<main id="main"></main>
+<script src="hub.js?v=20261205a"></script>
+<script src="welcome.js?v=20261205a" data-ja="かんじチェック" data-en="WHICH KANJI DO YOU KNOW?"></script>
+<script src="tabs.js?v=20261205a"></script>
+<script src="data/kanji.js?v=20261205a"></script>
+<script src="data/levels.js?v=20261205a"></script>
+<script src="data/kew-years.js?v=20261205a"></script>
+<script src="app.js?v=20261205a"></script>
+<div class="build" aria-hidden="true">build 2026-12-05a</div>
+</body>
+</html>

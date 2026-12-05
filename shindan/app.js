@@ -16,7 +16,7 @@
                 worst one, keeps every run beside the last, and copies as
                 plain text.
 
-   The kanji section is built and lives in もじ as its own しんだん rung,
+   The kanji section is built and lives in かんじチェック, its own app,
    because the 200 kanji, their readings and 559 example words are already
    there and a second copy would drift from the first. The report links to
    it rather than repeating it.
@@ -466,9 +466,10 @@
   }
 
   /* ---- the kanji half, read from where it already is ----
-     The kanji self-check is a rung in もじ, because the 200 kanji and
-     their readings live there. Both apps sit on one site, so they share
-     this browser's storage, and しんだん can read the run もじ saved
+     The kanji self-check is an app of its own, かんじチェック, because
+     Andrew asked for it on the Start here shelf beside this one. All
+     three sit on one site, so they share this browser's storage, and
+     しんだん reads the run that app saved
      instead of making a student do it twice or asking them to copy a
      number across. It only ever reads: the kanji rung owns that key.
 
@@ -476,40 +477,53 @@
      check has never been opened, this returns null and the report says
      so with a link. It never throws: a student who has done the grammar
      and not the kanji still gets their grammar page. */
-  /* The live site serves this app's sibling from /vcekanji/, which is why
-     the two buttons below point there and not at the dev folder's name.
-     Every cross-app link in ジャプリ is written for the live site. */
-  var KANJI_KEY = "vcekanji-v1";
+  /* The live site serves these siblings from /kanjicheck/ and /joshi/,
+     which is why the links below use those names and not the dev
+     folders'. Every cross-app link in ジャプリ is written for the live
+     site. */
+  /* The kanji check became an app of its own on 2026-12-05 and writes
+     kanjicheck-v1. もじ's old key is still read, because a student who
+     did the check in November has their run there and nothing should
+     make them do it twice. Newest wins when both hold a run. */
+  var KANJI_KEYS = ["kanjicheck-v1", "vcekanji-v1"];
   var KANJI_TOTAL = 200;
   function kanjiRun(){
-    try {
-      var raw = localStorage.getItem(KANJI_KEY);
-      if (!raw) return null;
-      var k = JSON.parse(raw);
-      var runs = k && k.shin && k.shin.runs;
-      if (!runs || !runs.length) return null;
-      var last = runs[runs.length - 1];
-      if (!last || typeof last.n !== "number") return null;
-      return { at: last.at, n: last.n, runs: runs.length,
-               band: typeof last.band === "string" ? last.band : "" };
-    } catch (e){ return null; }
+    var best = null, seen = 0;
+    KANJI_KEYS.forEach(function(key){
+      try {
+        var raw = localStorage.getItem(key);
+        if (!raw) return;
+        var k = JSON.parse(raw);
+        var runs = k && k.shin && k.shin.runs;
+        if (!runs || !runs.length) return;
+        seen += runs.length;
+        var last = runs[runs.length - 1];
+        if (!last || typeof last.n !== "number") return;
+        if (!best || String(last.at) > String(best.at))
+          best = { at: last.at, n: last.n,
+                   band: typeof last.band === "string" ? last.band : "" };
+      } catch (e){}
+    });
+    if (!best) return null;
+    best.runs = seen;
+    return best;
   }
   function kanjiCard(){
     var k = kanjiRun();
     if (!k)
       return '<div class="hand"><b>Kanji</b>'
-        + '<p>Not done yet. The kanji check is a tab in もじ, because '
-        + 'the 200 kanji live there. Do it and your result shows up here.</p>'
-        + '<a class="btn" href="../vcekanji/">Open もじ</a></div>';
+        + '<p>Not done yet. The kanji check is its own app now. '
+        + 'Do it and your result shows up here.</p>'
+        + '<a class="btn" href="../kanjicheck/">Open かんじチェック</a></div>';
     return '<div class="hand"><b>Kanji</b>'
       + '<p>' + k.n + ' of ' + KANJI_TOTAL + ' VCE kanji ticked on '
       + esc(k.at) + '.' + (k.runs > 1 ? ' ' + k.runs + ' runs so far.' : '')
-      /* もじ works out where the ticks thin out and stores the year it
+      /* かんじチェック works out where the ticks thin out and stores it
          lands in. Reading the name costs nothing here and tells a student
          which year to go back to, which a count on its own does not. */
       + (k.band ? ' Your ticks thin out around ' + esc(k.band) + '.' : '')
       + '</p>'
-      + '<a class="btn ghost" href="../vcekanji/">Open もじ</a></div>';
+      + '<a class="btn ghost" href="../kanjicheck/">Open かんじチェック</a></div>';
   }
 
   /* ================= 2. けっか ================= */
