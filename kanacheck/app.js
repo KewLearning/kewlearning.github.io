@@ -217,15 +217,28 @@
   }
 
   /* ---- picking a set, which is tiles too ---- */
+  /* ---- picking a set IS starting ----
+     The first build put a Start button under the tiles and the three
+     setting rows. On a 390px phone that landed 17px below the window,
+     and the shell gives body overflow:hidden, so the page could not be
+     scrolled to it: Andrew could not start the app at all.
+
+     The button is gone rather than moved. Tapping a set deals that set
+     and the round begins, which is what a tile that size invites and
+     what the rest of the app does anyway. The settings sit above the
+     tiles now, so they are read before the thing that starts the round
+     rather than hidden under it, and the whole screen scrolls inside
+     .work like every other app in ジャプリ. */
   DRAW.pick = function(){
     var back = carried().length;
     $("main").innerHTML =
-      '<div class="kc">'
+      '<div class="work"><div class="kc">'
       + (back
           ? '<p class="carry">You missed <b>' + back + '</b> in the last hour. '
-            + 'They are in the next round.</p>'
-          : '<p class="lead">Tap the reading. The next one comes up by '
-            + 'itself, so keep your hands on the screen.</p>')
+            + 'They come back in the next round.</p>'
+          : '<p class="lead">Tap the reading as fast as you can. The next '
+            + 'card comes up by itself.</p>')
+      + '<p class="pickme">Tap a set to start</p>'
       + '<div class="tiles" id="sets">'
       + SETS.map(function(s){
           var best = S.best[s.id];
@@ -255,11 +268,13 @@
             + '>' + n + '</button>';
         }).join("")
       + '</div></div>'
-      + '<button class="go" id="go">Start</button>'
-      + '</div>';
+      + '</div></div>';
 
     each($("sets"), "[data-set]", function(b){
-      b.onclick = function(){ S.set = b.dataset.set; save(); draw(); };
+      b.onclick = function(){
+        S.set = b.dataset.set; save();
+        dealRound(); draw();
+      };
     });
     each($("main"), "[data-dir]", function(b){
       b.onclick = function(){ S.dir = b.dataset.dir; save(); draw(); };
@@ -270,7 +285,6 @@
     each($("main"), "[data-n]", function(b){
       b.onclick = function(){ S.n = +b.dataset.n; save(); draw(); };
     });
-    $("go").onclick = function(){ dealRound(); draw(); };
   };
 
   /* ---- a card ---- */
@@ -286,7 +300,7 @@
     var pct = Math.round((round.at / round.list.length) * 100);
 
     $("main").innerHTML =
-      '<div class="kc play">'
+      '<div class="work"><div class="kc play">'
       + '<div class="meter"><i style="width:' + pct + '%"></i></div>'
       + '<div class="count">' + (round.at + 1) + ' of ' + round.list.length
       + '<span id="clockface"></span></div>'
@@ -298,7 +312,7 @@
             + i + '"><b' + (toRomaji ? '' : ' lang="ja"') + '>'
             + esc(toRomaji ? o.r : o.c) + '</b></button>';
         }).join("")
-      + '</div></div>';
+      + '</div></div></div>';
 
     each($("opts"), "[data-o]", function(b){
       b.onclick = function(){ answer(+b.dataset.o); };
@@ -359,7 +373,7 @@
     var secs = Math.max(1, Math.round((Date.now() - round.t0) / 1000));
 
     $("main").innerHTML =
-      '<div class="kc">'
+      '<div class="work"><div class="kc">'
       + '<div class="score ' + (pct === 100 ? "all" : "") + '">'
       + '<b>' + got + ' / ' + n + '</b>'
       + '<span>' + esc(round.set.ja) + ' · ' + secs + ' seconds</span></div>'
@@ -372,7 +386,7 @@
           : '<p class="lead">Every one of them. Nothing to bring back.</p>')
       + '<button class="go" id="again">Go again</button>'
       + '<button class="go ghost" id="back">Pick another set</button>'
-      + '</div>';
+      + '</div></div>';
     $("again").onclick = function(){ dealRound(); draw(); };
     $("back").onclick = function(){ round = null; draw(); };
   };

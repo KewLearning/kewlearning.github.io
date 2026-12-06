@@ -8,8 +8,8 @@
 <title>かなチェック · kana at speed</title>
 <meta name="description" content="Tap the reading. The next card comes up by itself. Hiragana and katakana, 204 cards, and the ones you miss come back in the next round.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ff8a3d'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3Eあ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts.css?v=20261205a">
-<link rel="stylesheet" href="shell.css?v=20261205a">
+<link rel="stylesheet" href="fonts.css?v=20261206a">
+<link rel="stylesheet" href="shell.css?v=20261206a">
 <style>
   /* ============================================================
      かなチェック — the colourful one.
@@ -79,7 +79,7 @@
   .hue-g{--tile:var(--hue-g)} .hue-h{--tile:var(--hue-h)}
 
   /* ---- the round ---- */
-  .kc.play{display:flex;flex-direction:column;min-height:calc(100dvh - 128px)}
+  .kc.play{display:flex;flex-direction:column;min-height:100%}
   .meter{height:8px;border-radius:999px;background:var(--line);overflow:hidden;
        margin:2px 2px 8px}
   .meter i{display:block;height:100%;background:var(--rung);border-radius:999px;
@@ -109,7 +109,9 @@
   .tiles.miss .tile b{font-size:34px}
 
   /* ---- the settings rows ---- */
-  .rowset{margin:16px 2px 4px;display:flex;flex-direction:column;gap:9px}
+  .pickme{margin:14px 2px 9px;text-align:center;font-size:.8rem;font-weight:700;
+       letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .rowset{margin:4px 2px 4px;display:flex;flex-direction:column;gap:9px}
   .opt-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .opt-row .rl{font-size:12px;font-weight:700;letter-spacing:.07em;
        text-transform:uppercase;color:var(--muted);flex-basis:100%}
@@ -150,11 +152,11 @@
   <div class="sp"></div>
 </div>
 <main id="main"></main>
-<script src="hub.js?v=20261205a"></script>
-<script src="welcome.js?v=20261205a" data-ja="かなチェック" data-en="KANA AT SPEED"></script>
-<script src="tabs.js?v=20261205a"></script>
-<script src="data/kana.js?v=20261205a"></script>
-<script src="app.js?v=20261205a"></script>
-<div class="build" aria-hidden="true">build 2026-12-05a</div>
+<script src="hub.js?v=20261206a"></script>
+<script src="welcome.js?v=20261206a" data-ja="かなチェック" data-en="KANA AT SPEED"></script>
+<script src="tabs.js?v=20261206a"></script>
+<script src="data/kana.js?v=20261206a"></script>
+<script src="app.js?v=20261206a"></script>
+<div class="build" aria-hidden="true">build 2026-12-06a</div>
 </body>
 </html>
